@@ -24,18 +24,24 @@ export const QUICK_SCENARIOS = [
     id: 'bansos',
     label: 'Bansos Palsu',
     icon: 'Megaphone',
+    dot: '#3B49DF',
+    iconColor: '#3B49DF',
     message: BANSOS_PALSU_MESSAGE,
   },
   {
     id: 'keamanan',
     label: 'Isu Keamanan Warga',
     icon: 'Shield',
+    dot: '#3B49DF',
+    iconColor: '#3B49DF',
     message: ISU_KEAMANAN_MESSAGE,
   },
   {
     id: 'kesehatan',
     label: 'Info Kesehatan',
-    icon: 'CirclePlus',
+    icon: 'Stethoscope',
+    dot: '#EF4444',
+    iconColor: '#EF4444',
     message: INFO_KESEHATAN_MESSAGE,
   },
 ]
@@ -48,38 +54,44 @@ export const WA_GROUP = {
   name: 'Grup Warga RT 05',
   members: '32 anggota',
   sender: 'Pak Budi',
+  senderInitial: 'PB',
   time: '08:12',
 }
 
 // ---------- Dampak simulasi ----------
 
+export const POV_SELF_TITLE = 'POV Diri Sendiri'
+export const POV_OTHERS_TITLE = 'POV Orang Lain'
+
 export const IMPACTS = {
+  // Tampilan 2A — memilih "Sebar Sekarang" (dampak negatif / berpotensi hoaks)
   sebar: {
-    selfTitle: 'POV Diri Sendiri',
-    otherTitle: 'POV Orang Lain',
+    selfTitle: POV_SELF_TITLE,
+    otherTitle: POV_OTHERS_TITLE,
     self: [
-      'Kredibilitas bisa menurun jika menyebarkan informasi palsu',
-      'Menjadi sumber penyebaran hoaks tanpa sadar',
-      'Berisiko terkena penipuan (data pribadi bocor)',
+      'Kredibilitasmu di grup bisa rusak karena dianggap mudah menyebarkan hoaks.',
+      'Kamu bisa ikut bertanggung jawab atas penyebaran informasi yang salah.',
+      'Kamu bisa terkena penipuan, misalnya penipu meminta datamu membalas pesanmu.',
     ],
     others: [
-      'Menimbulkan kepanikan dan kebingungan di warga',
-      'Berpotensi merugikan secara finansial',
-      'Mengganggu keamanan dan kenyamanan bersama',
+      'Warga lain bisa ikut percaya informasi palsu tanpa sempat memeriksa.',
+      'Pesan berantai bisa menimbulkan kepanikan, sengketa, atau tindakan yang salah.',
+      'Korban berita palsu bisa dirugikan meski kamu tidak berniat jahat.',
     ],
   },
+  // Tampilan 2B — memilih "Cek Fakta Dulu" (dampak positif)
   cek: {
-    selfTitle: 'POV Diri Sendiri',
-    otherTitle: 'POV Orang Lain',
+    selfTitle: POV_SELF_TITLE,
+    otherTitle: POV_OTHERS_TITLE,
     self: [
-      'Kredibilitasmu terjaga karena hanya meneruskan informasi yang sudah diverifikasi',
-      'Tidak menjadi sumber penyebaran hoaks tanpa sadar',
-      'Risiko penipuan berkurang karena kamu tidak mengirim data pribadi ke pihak tidak dikenal',
+      'Kredibilitasmu terjaga karena kamu hanya meneruskan informasi yang sudah diperiksa.',
+      'Kamu tidak ikut bertanggung jawab menyebarkan informasi yang salah.',
+      'Risiko penipuan berkurang karena kamu tidak membagikan data pribadi ke pihak tidak dikenal.',
     ],
     others: [
-      'Warga tetap tenang dan tidak panik karena informasi yang kamu teruskan akurat',
-      'Mengurangi risiko kerugian finansial akibat hoaks',
-      'Keamanan dan kenyamanan bersama lebih terjaga',
+      'Warga sekitar tetap mendapat informasi yang akurat dan aman.',
+      'Rantai penyebaran hoaks terputus dari pesanmu.',
+      'Kepercayaan kebersamaan di grup warga tetap terjaga.',
     ],
   },
 }
@@ -93,57 +105,67 @@ export const RESULT_BANNER = {
   },
   cek: {
     variant: 'success',
-    title: 'Langkah Tepat: Terhindar dari Hoaks',
+    title: 'Langkah Tepat: Informasi Terverifikasi / Aman',
     description:
       'Kamu memilih memeriksa kebenaran terlebih dahulu. Memverifikasi sumber, konteks, tautan, dan klaim berlebihan ke kanal resmi melindungi diri sendiri dan orang lain dari disinformasi.',
   },
 }
 
 export const ETHICS_MESSAGE = {
-  sebar: 'Jangan sebar dulu, cek dulu! Informasi yang terdengar mendesak, iming-iming, atau meminta data pribadi hampir selalu mencurigakan. Verifikasi ke sumber resmi sebelum meneruskan, karena satu pesan yang kamu teruskan bisa merugikan banyak orang.',
-  cek: 'Kamu melakukan langkah yang bijak! Kebiasaan memeriksa sumber, konteks, dan tautan membuatmu pengguna informasi yang bertanggung jawab dan tidak ikut menyebarluaskan disinformasi.',
+  sebar:
+    'Sebelum meneruskan, perlahan sejenak. Cek dulu sumbernya! Informasi yang terdengar mendesak, iming-iming, atau meminta data pribadi hampir selalu mencurigakan. Satu pesan yang kamu teruskan bisa merugikan banyak orang.',
+  cek:
+    'Langkah bijak! Memverifikasi sebelum menyebar melindungi dirimu dan orang lain dari hoaks. Berbagi informasi yang akurat adalah bentuk tanggung jawab sosial.',
 }
 
 // ---------- Halaman Tentang ----------
 
 export const ABOUT_PURPOSE =
-  'Cek Dulu Baru Sebar adalah platform simulasi etika informasi dan literasi digital yang bertujuan meningkatkan kesadaran etika informasi, melatih pengambilan keputusan bijak sebelum berbagi, dan mencegah penyebaran disinformasi serta hoaks di lingkungan warga dan komunitas. Dengan belajar melihat dampak sebuah pesan bagi diri sendiri dan orang lain, pengguna diharapkan menjadi penyebar informasi yang bertanggung jawab.'
+  'Cek Dulu Baru Sebar adalah platform simulasi etika informasi dan literasi digital yang bertujuan melatih empati dampak sosial sebelum menyebarkan pesan. Kamu belajar melihat sebuah informasi dari dua sudut pandang — dampak bagi diri sendiri dan bagi orang lain di grup warga — lalu menimbang apakah lebih bijak untuk menyebar dulu atau memeriksa kebenarannya dulu.'
 
-export const PILLARS = [
+export const ABOUT_GOAL =
+  'Tujuan kami adalah menumbuhkan kebiasaan bertanggung jawab: sebelum menyebarkan pesan di grup warga, kamu memahami dampaknya bagi dirimu dan orang lain, menghargai kredibilitas bersama, dan mengurangi penyebaran hoaks atau disinformasi di lingkungan komunitas.'
+
+export const LITERACY_STEPS = [
   {
-    id: 'saring',
-    title: 'Saring Sebelum Sharing',
-    icon: 'Filter',
+    id: 'cek',
+    title: 'Cek Sumber & Verifikasi Fakta',
     description:
-      'Sebelum meneruskan pesan, saring dulu: apakah sumbernya jelas, isinya akurat, dan apakah pesanmu bisa menyusahkan atau merugikan orang lain? Kalau ragu, jangan disebar.',
+      'Sebelum percaya atau meneruskan, periksa sumbernya: apakah dari kanal resmi (mis. .go.id, Kemensos, Kemnaker, Kominfo), media tepercaya, atau ada surat edaran dan nomor pengumuman yang jelas? Teliti ejaan domain dan konteks waktu.',
   },
   {
-    id: 'empati',
-    title: 'Empati Dampak Sosial',
-    icon: 'HeartHandshake',
+    id: 'pikirkan',
+    title: 'Pikirkan Dampak Sebelum Menyebar',
     description:
-      'Pikirkan dampak pesan bagi diri sendiri sekaligus orang lain. Sebuah kabar palsu bisa menimbulkan kepanikan, kerugian finansial, kerusakan reputasi, atau ketegangan di lingkungan.',
+      'Latih empati dampak sosial. Tanyakan: bagaimana pesan ini memengaruhi diriku, dan bagaimana dampaknya bagi orang lain di grup? Bisakah pesan palsu ini menimbulkan kepanikan, kerugian, sengketa, atau penipuan?',
   },
   {
-    id: 'verifikasi',
-    title: 'Verifikasi Fakta',
-    icon: 'ShieldCheck',
+    id: 'bagikan',
+    title: 'Bagikan Informasi yang Akurat & Bermanfaat',
     description:
-      'Periksa sumber resmi, konteks waktu, kebenaran tautan, dan klaim berlebihan sebelum memercayai atau meneruskan sebuah informasi. Gunakan kanal resmi seperti .go.id atau media tepercaya.',
+      'Sebarkan hanya informasi yang sudah diverifikasi, sampaikan konteksnya dengan jelas, dan jangan meminta data pribadi atau mendorong menyebar secara mendesak. Kalau ragu, jangan disebar dulu.',
   },
 ]
 
-export const SIMULASI_GUIDE = [
-  'Masukkan isu atau pesan yang ingin kamu uji di Beranda, atau pilih salah satu skenario cepat.',
-  'Tekan tombol "Mulai Simulasi".',
-  'Di halaman Simulasi, baca pesan grup "Grup Warga RT 05", lalu pilih tindakan: "Sebar Sekarang" atau "Cek Fakta Dulu".',
-  'Lihat hasil simulasi: banner status, perbandingan dampak bagi diri sendiri dan orang lain, serta pesan etika.',
-  'Tulis refleksi singkat, lalu tekan "Coba Pilihan Lain / Ulangi" untuk mencoba pilihan yang lain.',
-]
+// ---------- Halaman Cek Berita: 2 kasus dummy kontras ----------
 
-export const CEK_BERITA_GUIDE = [
-  'Buka halaman "Cek Berita".',
-  'Ketik pertanyaanmu atau tempel pesan/link berita yang mencurigakan di kolom chat.',
-  'Dapatkan langkah verifikasi sederhana bernomor 1–4 secara instan (tanpa API eksternal).',
-  'Lakukan pengecekan ke sumber resmi sebelum memutuskan untuk berbagi.',
-]
+export const CEK_CASE_1 = {
+  id: 'case-1',
+  pillLabel: 'Uji Kasus 1: Bansos Tanpa Sumber Resmi (Potensi Hoaks)',
+  pillIcon: 'Pencil',
+  userText:
+    '🚨 URGENT! BANSOS TUNAI Rp2.000.000 SUDAH CAIR! Kuota terbatas hari ini saja. Klik link verifikasi berikut untuk menerima dana: https://bansos-resmi-id.com — isi KTP + nomor rekening + nomor HP. WAJIB diteruskan ke grup lain agar warga tidak ketinggalan! Tanpa surat edaran & sumber lembaga jelas.',
+  attachment: { type: 'link', name: 'https://bansos-resmi-id.com', url: 'https://bansos-resmi-id.com' },
+}
+
+export const CEK_CASE_2 = {
+  id: 'case-2',
+  pillLabel: 'Uji Kasus 2: Pengumuman Resmi Kemnaker/Kemensos (Terverifikasi)',
+  pillIcon: 'Link',
+  userText:
+    'KEMENTERIAN KETENAGAKERJAAN REPUBLIK INDONESIA — PENGUMUMAN RESMI No. 045/KM.1/2026. Program Pelatihan Kerja & Sertifikasi Kompetensi: pendaftaran dibuka 1–8 Desember 2026, pelaksanaan 10 Desember 2026, lokasi pusat pelatihan resmi. Sumber resmi: https://kemnaker.go.id/pengumuman-045-2026 (diberitakan media tepercaya Kompas & Antara; tercantum di siaran pers resmi Kemnaker). Pendaftaran mandiri tidak ada biaya; tidak meminta data pribadi selain formulir resmi.',
+  attachment: { type: 'link', name: 'https://kemnaker.go.id', url: 'https://kemnaker.go.id' },
+}
+
+export const CEK_BERITA_GUIDE =
+  'Tempel pesan berantai atau tautan berita, dan dapatkan penilaian cepat beserta langkah verifikasi sederhana — semuanya langsung di perangkatmu.'

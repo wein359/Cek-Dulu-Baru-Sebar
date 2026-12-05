@@ -16,7 +16,13 @@
 }
 
 @layer utilities {
+  /* Latar gradasi pastel lembut: #EEF3FF -> #F4F1FF */
   .app-bg {
-    background-image: linear-gradient(to bottom right, #f0f5ff, #f5f3ff);
+    background-image: linear-gradient(to bottom right, #eef3ff, #f4f1ff);
+  }
+
+  /* Tombol gradasi ungu utama: #4F46E5 -> #6366F1 */
+  .btn-gradient {
+    background-image: linear-gradient(to right, #4f46e5, #6366f1);
   }
 }

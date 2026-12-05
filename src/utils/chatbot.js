@@ -1,152 +1,119 @@
 // Asisten Cek Berita — logika respons lokal berbasis aturan (rule-based keyword matching).
 // Tidak ada LLM/AI API sungguhan, tidak ada backend. Semua respons dihasilkan di klien.
 
-export const BASE_STEPS = [
-  {
-    title: 'Cek sumber resmi',
-    detail:
-      'Pastikan informasi berasal dari kanal resmi seperti kemensos.go.id, kemenkes.go.id, situs instansi pemerintah (.go.id), atau media tepercaya (mis. Kompas, Tempo, Detik, Antara) — bukan akun pribadi atau grup tanpa verifikasi.',
-  },
-  {
-    title: 'Periksa konteks waktu',
-    detail:
-      'Pastikan berita masih relevan dan terkini. Banyak pesan berantai memakai foto, kutipan, atau video lama yang sudah tidak berlaku; cek tanggal terbit dan konteks kejadian.',
-  },
-  {
-    title: 'Teliti tautan (link)',
-    detail:
-      'Waspadai domain tiruan atau mencurigakan. Bandingkan ejaan domain, hindari mengklik link dari pengirim tak dikenal, dan pastikan situsnya benar-benar resmi (mis. akhiran .go.id untuk instansi pemerintah).',
-  },
-  {
-    title: 'Kenali ciri klaim berlebihan',
-    detail:
-      'Waspadai iming-iming cepat kaya, kuota terbatas, "hari ini saja", pesan wajib diteruskan, klaim "obat ajaib", atau permintaan data pribadi seperti KTP, nomor rekening, OTP, atau PIN.',
-  },
+import { CEK_CASE_1, CEK_CASE_2 } from '../data/mockData'
+
+// ---- Kata kunci sumber resmi (per requirement) ----
+// Verified jika mengandung `.go.id` / `resmi` / `kominfo` / `kemensos` TANPA link mencurigakan.
+const OFFICIAL_KEYWORDS = ['.go.id', 'resmi', 'kominfo', 'kemensos']
+
+// ---- Domain/situs yang dianggap mencurigakan bila ada tautan ----
+const TRUSTED_LINK_HOSTS = ['.go.id']
+
+const URL_REGEX = /(https?:\/\/[^\s]+|www\.[^\s]+)/gi
+
+export function extractUrls(text) {
+  const matches = String(text || '').match(URL_REGEX) || []
+  return matches.map((u) => u.replace(/[.,;:!?)\]}'"]+$/, ''))
+}
+
+function hostOf(url) {
+  try {
+    const cleaned = url.startsWith('www.') ? `https://${url}` : url
+    return new URL(cleaned).hostname.toLowerCase()
+  } catch {
+    return url.toLowerCase().replace(/^https?:\/\//, '').split('/')[0]
+  }
+}
+
+// Ada tautan mencurigakan? (tautan yang hostnya bukan domain resmi `.go.id`)
+export function hasSuspiciousLink(text, extraUrls = []) {
+  const urls = [...extractUrls(text), ...extraUrls.filter(Boolean)]
+  return urls.some((u) => {
+    const host = hostOf(u)
+    return !TRUSTED_LINK_HOSTS.some((d) => host.endsWith(d) || host.includes(d))
+  })
+}
+
+function hasOfficialKeyword(textWithoutUrls) {
+  const t = textWithoutUrls.toLowerCase()
+  return OFFICIAL_KEYWORDS.some((k) => t.includes(k))
+}
+
+// ---------------- Konten 4 poin bernomor ----------------
+
+const HOAKS_STEPS = (kasus) => [
+  `Domain sumber tidak resmi: tautan pada pesan bukan situs pemerintah (\`.go.id\`) maupun kanal resmi lembaga terkait — kasus ini ${kasus}.`,
+  'Syarat bukti belum lengkap: tidak ada surat edaran, nomor pengumuman resmi, atau rilis dari lembaga berwenang yang menyertai klaim.',
+  'Ada pola mencurigakan: bahasa mendesak (“hari ini”, “kuota terbatas”, “wajib diteruskan”), iming-iming, permintaan data pribadi (KTP, rekening, HP), atau ajakan mengklik link tak dikenal.',
+  'Langkah verifikasi: cek kabar yang sama di situs resmi berdomain `.go.id`, cari rilis resmi lembaga (mis. Kemensos/Kemnaker/Kominfo), bandingkan ejaan domain, dan JANGAN kirim data pribadi sebelum keaslian dipastikan.',
 ]
 
-// Default percakapan awal (disimpan lokal).
-export const INITIAL_MESSAGES = [
-  {
-    id: 'user-0',
-    role: 'user',
-    text: 'Apakah informasi pembagian bansos di link ini benar? https://bansos-resmi-id.com',
-  },
-  {
-    id: 'bot-0',
-    role: 'bot',
+const VERIFIED_STEPS = [
+  'Sumber lembaga resmi terkonfirmasi: pengumuman diterbitkan lembaga pemerintah berwenang dan disertai nomor pengumuman resmi.',
+  'Tautan aman berdomain resmi `.go.id`: ejaan domain sesuai situs resmi; tidak ada domain tiruan atau link mencurigakan.',
+  'Konteks waktu sesuai jadwal resmi: tanggal pendaftaran/pelaksanaan dan lokasi mengikuti jadwal pada pengumuman resmi.',
+  'Tidak ada indikasi penipuan: tidak ada permintaan biaya, pengumpulan data pribadi berlebihan, iming-iming, atau ajakan diteruskan secara mendesak; rujukan media tepercaya tersedia.',
+]
+
+export function hoaksReply(kasus = 'klaim pada pesan ini belum bisa dipastikan') {
+  return {
+    verdict: 'hoaks',
+    bannerTitle: 'Potensi Hoaks',
+    bannerNote: 'Syarat bukti belum lengkap',
     intro:
-      'Baik, pesan tentang bansos dengan tautan tidak dikenal perlu diperiksa dengan hati-hati. Berikut langkah verifikasi sederhana yang bisa kamu lakukan:',
-    steps: BASE_STEPS,
-  },
-]
-
-const KEYWORDS = {
-  financial: [
-    'bansos', 'dana', 'uang', 'transfer', 'rekening', 'ktp', 'kuota', 'hadiah', 'undian',
-    'pinjaman', 'investasi', 'crypto', 'bitcoin', 'otp', 'password', 'pin', 'data pribadi',
-    'diskon', 'cashback', 'pulsa', 'kuota gratis', 'pemenang', 'menang',
-  ],
-  health: [
-    'vaksin', 'obat', 'sembuh', 'covid', 'corona', 'penyakit', 'virus', 'dokter', 'kanker',
-    'kesehatan', 'darurat', 'imun', 'diabetes', 'hipertensi', 'tumor', 'obat ajaib', 'herbal',
-  ],
-  urgent: [
-    'mendesak', 'segera', 'hari ini', 'terbatas', 'habis', 'jangan beritahu', 'rahasia',
-    'wajib diteruskan', 'teruskan', 'forward', 'sebarkan', 'share', 'dalam hitungan', 'terakhir',
-  ],
-  security: [
-    'pencuri', 'curi', 'penipu', 'scam', 'hack', 'peringatan', 'waspada', 'ancaman',
-    'keamanan', 'polisi', 'kejahatan', 'berkeliling', 'pembobol', 'korban',
-  ],
-  disaster: ['bencana', 'banjir', 'gempa', 'longsor', 'tsunami', 'kebakaran', 'erupsi'],
+      'Pesan ini belum bisa dipastikan benar. Syarat validitas (sumber resmi + tautan aman + bukti pengumuman + konteks waktu) belum lengkap. Berikut langkah verifikasi sederhana:',
+    steps: HOAKS_STEPS(kasus),
+  }
 }
 
-const TRUSTED_DOMAINS = [
-  '.go.id', '.sch.id', '.or.id', 'kompas.com', 'tempo.co', 'detik.com', 'antaranews.com',
-  'cnnindonesia.com', 'republika.co.id', 'kumparan.com', 'bbc.com', 'theguardian.com', 'reuters.com',
-]
-
-function hasLink(text) {
-  return /(https?:\/\/|www\.)\S+/.test(text)
+export function verifiedReply() {
+  return {
+    verdict: 'verified',
+    bannerTitle: 'Informasi Terkonfirmasi Valid',
+    bannerNote: 'Seluruh syarat verifikasi telah terpenuhi',
+    intro:
+      'Pengumuman ini terkonfirmasi valid. Seluruh syarat verifikasi telah terpenuhi. Berikut bukti konfirmasi dari sumber resmi:',
+    steps: VERIFIED_STEPS,
+  }
 }
 
-function isTrustedLink(text) {
-  return TRUSTED_DOMAINS.some((d) => text.includes(d))
+// Kasus dummy kontras (dipakai tombol contoh kasus cepat).
+export const CASE_1_REPLY = () =>
+  hoaksReply(
+    'tautan `https://bansos-resmi-id.com` bukan domain `.go.id`, tidak ada rilis resmi Kemensos, dan terdapat pola desakan waktu serta pengumpulan data pribadi',
+  )
+
+export const CASE_2_REPLY = () => verifiedReply()
+
+// ---------------- Logika utama ----------------
+
+// rawText: teks pengguna; extraUrls: tautan lampiran tambahan.
+export function generateBotReply(rawText, extraUrls = []) {
+  const text = String(rawText || '')
+  const urls = [...extractUrls(text), ...extraUrls.filter(Boolean)]
+
+  // Kasus dummy eksplisit.
+  const lowered = text.toLowerCase()
+  const isCase1 = lowered.includes('bansos-resmi-id.com') || urls.some((u) => u.includes('bansos-resmi-id.com'))
+  const isCase2 =
+    lowered.includes('kemnaker.go.id') ||
+    lowered.includes('kemensos.go.id') ||
+    urls.some((u) => u.includes('kemnaker.go.id') || u.includes('kemensos.go.id'))
+
+  if (isCase1) return CASE_1_REPLY()
+  if (isCase2) return CASE_2_REPLY()
+
+  // Aturan sederhana:
+  // verified jika mengandung kata/domain resmi `.go.id` / `resmi` / `kominfo` / `kemensos`
+  // DAN tidak ada link mencurigakan; selain itu potensi hoaks.
+  const suspicious = hasSuspiciousLink(text, extraUrls)
+  const urlsStripped = text.replace(URL_REGEX, ' ')
+  const official = hasOfficialKeyword(urlsStripped)
+
+  if (official && !suspicious) return verifiedReply()
+
+  return hoaksReply()
 }
 
-function matches(text, list) {
-  return list.some((k) => text.includes(k))
-}
-
-export function generateBotReply(rawText) {
-  const text = String(rawText || '').toLowerCase()
-  const linked = hasLink(text)
-  const suspiciousDomain = linked && !isTrustedLink(text)
-
-  const isFinancial = matches(text, KEYWORDS.financial)
-  const isHealth = matches(text, KEYWORDS.health)
-  const isUrgent = matches(text, KEYWORDS.urgent)
-  const isSecurity = matches(text, KEYWORDS.security)
-  const isDisaster = matches(text, KEYWORDS.disaster)
-
-  const steps = BASE_STEPS.map((s) => ({ title: s.title, detail: s.detail }))
-
-  // Sesuaikan detail langkah berdasarkan konteks pesan.
-  if (isFinancial) {
-    steps[0].detail =
-      'Program bansos resmi pemerintah diumumkan lewat kanal resmi seperti kemensos.go.id dan media pemerintah. Tidak ada program yang mengharuskanmu mengirim KTP, nomor rekening, OTP, atau PIN ke pihak yang tidak dikenal.'
-    steps[3].detail =
-      'Waspadai iming-iming dana cepat, kuota terbatas, "hari ini saja", hadiah/undian, atau syarat verifikasi lewat data pribadi. Tawaran yang terdengar terlalu menggiurkan seringkali penipuan.'
-  }
-
-  if (isHealth) {
-    steps[0].detail =
-      'Informasi kesehatan sebaiknya dicek ke sumber resmi seperti kemenkes.go.id, situs rumah sakit/puskesmas tepercaya, atau konsultasikan langsung dengan tenaga medis profesional.'
-    steps[3].detail =
-      'Waspadai klaim "obat ajaib", "sembuh total", "menggantikan vaksin", atau "semua penyakit hilang" tanpa bukti ilmiah atau saran dari tenaga medis.'
-  }
-
-  if (isSecurity) {
-    steps[1].detail =
-      'Periksa apakah peringatan keamanan ini benar-benar dari sumber resmi (mis. polisi/instansi pemerintah) dan masih relevan. Banyak peringatan palsu dibuat untuk menakut-nakuti atau memancing data.'
-    steps[3].detail =
-      'Waspadai ancaman berlebihan, ajakan memberi data pribadi, atau ajakan berbuat buruk kepada orang lain. Laporkan ke pihak berwajib bila ada ancaman nyata.'
-  }
-
-  if (isDisaster) {
-    steps[0].detail =
-      'Informasi bencana sebaiknya dicek ke sumber resmi seperti BNPB (bnpb.go.id), BMKG (bmkg.go.id), atau dinas terkait daerah.'
-    steps[1].detail =
-      'Pastikan lokasi, waktu, dan status bencana masih berlaku. Pesan bencana lama yang disebar ulang bisa menimbulkan kepanikan.'
-  }
-
-  if (suspiciousDomain) {
-    steps[2].detail =
-      'Tautan yang kamu kirim tidak dikenal dan tidak tampak sebagai sumber resmi. Jangan klik atau beri data di situs tersebut sebelum kamu memastikan keasliannya; bandingkan ejaan domain dengan situs resmi.'
-  }
-
-  // Susun intro.
-  let intro
-  if (suspiciousDomain && isFinancial) {
-    intro =
-      'Pesan ini memuat tautan tidak resmi sekaligus menyebut bantuan/dana. Pola seperti ini kerap dipakai untuk penipuan (phishing). Jangan berbagi data pribadi atau mengklik link sebelum diverifikasi. Berikut langkah ceknya:'
-  } else if (suspiciousDomain) {
-    intro =
-      'Pesan ini memuat tautan yang tidak tampak sebagai sumber resmi. Sebaiknya belum dipercaya dan belum disebar. Berikut langkah verifikasi yang bisa kamu lakukan:'
-  } else if (isUrgent) {
-    intro =
-      'Pesan ini memakai bahasa mendesak dan memintamu meneruskan informasi. Bahasa seperti ini sering menjadi tanda hoaks. Tenang, belum perlu berbagi. Berikut langkah ceknya:'
-  } else if (isHealth) {
-    intro =
-      'Untuk informasi kesehatan, jangan langsung percaya atau menyebar. Ikuti langkah verifikasi sederhana berikut dan konsultasikan dengan tenaga medis bila perlu:'
-  } else if (isFinancial) {
-    intro =
-      'Pesan ini menyinggung bantuan/dana atau data pribadi. Waspadai penipuan. Berikut langkah verifikasi sederhana yang bisa kamu lakukan:'
-  } else if (linked) {
-    intro = 'Kamu menyertakan tautan. Berikut langkah verifikasi sederhana sebelum memercayai atau menyebar pesan ini:'
-  } else {
-    intro = 'Terima kasih! Berikut langkah verifikasi sederhana yang bisa kamu lakukan sebelum memercayai atau menyebar sebuah informasi:'
-  }
-
-  return { intro, steps }
-}
+export { CEK_CASE_1, CEK_CASE_2 }

@@ -17,25 +17,24 @@ export default function Navbar({ page, setPage }) {
   }
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-white/60 bg-white/75 backdrop-blur-md">
+    <nav className="sticky top-0 z-50 rounded-b-3xl border-b border-slate-100 bg-white shadow-sm">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Logo + teks dua baris */}
+        {/* Kiri — logo perisai biru + centang + judul */}
         <button
           type="button"
           onClick={() => go('beranda')}
           className="flex items-center gap-3"
-          aria-label="Cek Dulu Baru Sebar â€” ke Beranda"
+          aria-label="Cek Dulu Baru Sebar — ke Beranda"
         >
           <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#3B49DF] shadow-sm ring-1 ring-[#3B49DF]/20">
             <ShieldCheck className="h-6 w-6 text-white" strokeWidth={2.2} />
           </span>
-          <span className="text-left leading-tight">
-            <span className="block text-[15px] font-extrabold text-[#1E3A8A]">Cek Dulu</span>
-            <span className="block text-[15px] font-extrabold text-[#1E3A8A]">Baru Sebar</span>
+          <span className="text-[15px] font-extrabold tracking-tight text-[#1E3A8A]">
+            Cek Dulu Baru Sebar
           </span>
         </button>
 
-        {/* Menu desktop */}
+        {/* Menu navigasi */}
         <ul className="hidden items-center gap-1 md:flex">
           {NAV_ITEMS.map((item) => {
             const active = page === item.id
@@ -51,10 +50,10 @@ export default function Navbar({ page, setPage }) {
                   aria-current={active ? 'page' : undefined}
                 >
                   {item.label}
-                  {/* Indikator garis bawah tebal berwarna biru untuk halaman aktif */}
+                  {/* Indikator garis bawah biru tebal pada halaman aktif */}
                   <span
                     className={[
-                      'pointer-events-none absolute inset-x-2 -bottom-[1px] h-[3px] rounded-full bg-[#3B49DF] transition-all',
+                      'pointer-events-none absolute inset-x-2 -bottom-px h-[3px] rounded-full bg-[#3B49DF] transition-all',
                       active ? 'opacity-100' : 'opacity-0',
                     ].join(' ')}
                   />
@@ -78,7 +77,7 @@ export default function Navbar({ page, setPage }) {
 
       {/* Menu mobile */}
       {open && (
-        <div className="border-t border-slate-100 bg-white/95 px-4 pb-4 pt-2 backdrop-blur-md md:hidden">
+        <div className="border-t border-slate-100 bg-white px-4 pb-4 pt-2 md:hidden">
           <ul className="flex flex-col gap-1">
             {NAV_ITEMS.map((item) => {
               const active = page === item.id
@@ -106,4 +105,3 @@ export default function Navbar({ page, setPage }) {
     </nav>
   )
 }
-
