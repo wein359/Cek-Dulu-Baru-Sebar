@@ -1,5 +1,6 @@
-import { createApp } from '../app.js'
-import { createStore } from '../store/index.js'
+
+import { createApp } from '../src/app.js'
+import { createStore } from '../src/store/index.js'
 
 let appPromise
 
@@ -13,6 +14,7 @@ export default async function handler(req, res) {
     return app(req, res)
   } catch (error) {
     console.error('Backend initialization error:', error)
+
     return res.status(500).json({
       error: 'Backend gagal diinisialisasi',
     })
